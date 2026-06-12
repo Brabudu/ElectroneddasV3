@@ -24,7 +24,7 @@
  * THE SOFTWARE.
  */
 
- /*Modified by Franciscu Capuzzi */
+/*Modified by Franciscu Capuzzi */
 
 #include <Arduino.h>
 #include "synth_waveform2.h"
@@ -37,8 +37,7 @@
 
 
 
-void AudioSynthWaveform2::update(void)
-{
+void AudioSynthWaveform2::update(void) {
 	audio_block_t *block;
 	int16_t *bp, *end;
 	int32_t val1, val2;
@@ -58,100 +57,96 @@ void AudioSynthWaveform2::update(void)
 	}
 	bp = block->data;
 
-	switch(tone_type) {
+	switch (tone_type) {
 
-	case WAVEFORM_ARBITRARY:
-		if (!arbdata) {
-			release(block);
-			phase_accumulator += inc * AUDIO_BLOCK_SAMPLES;
-			return;
-		}
-		// len = 256
-		for (i=0; i < AUDIO_BLOCK_SAMPLES; i++) {
-			index = ph >> 24;
-			index2 = index + 1;
-			if (index2 >= 256) index2 = 0;
-			val1 = *(arbdata + index);
-			val2 = *(arbdata + index2);
-			scale = (ph >> 8) & 0xFFFF;
-			val2 *= scale;
-			val1 *= 0x10000 - scale;
-			*bp++ = multiply_32x32_rshift32(val1 + val2, magnitude);
-			ph += inc;
-		}
-		break;
+		case WAVEFORM_ARBITRARY:
+			if (!arbdata) {
+				release(block);
+				phase_accumulator += inc * AUDIO_BLOCK_SAMPLES;
+				return;
+			}
+			// len = 256
+			for (i = 0; i < AUDIO_BLOCK_SAMPLES; i++) {
+				index = ph >> 24;
+				index2 = index + 1;
+				if (index2 >= 256) index2 = 0;
+				val1 = *(arbdata + index);
+				val2 = *(arbdata + index2);
+				scale = (ph >> 8) & 0xFFFF;
+				val2 *= scale;
+				val1 *= 0x10000 - scale;
+				*bp++ = multiply_32x32_rshift32(val1 + val2, magnitude);
+				ph += inc;
+			}
+			break;
 
-case WAVEFORM_TEST:
-		magnitude15 = signed_saturate_rshift(magnitude, 16, 1);
-		for (i=0; i < AUDIO_BLOCK_SAMPLES; i++) {
-			index = ph >> 24;
-			index2 = index + 1;
-			if (index2 >= 256) index2 = 0;
-			
-			if (index < (pulse_width>>24)) {
-				val1=magnitude15;
-			
-			} else if (index<(pulse_width>>23)){
-				val1=-(magnitude15>>1);
-			} else {
-				val1=0;
+		case WAVEFORM_TEST:
+			magnitude15 = signed_saturate_rshift(magnitude, 16, 1);
+			for (i = 0; i < AUDIO_BLOCK_SAMPLES; i++) {
+				index = ph >> 24;
+				index2 = index + 1;
+				if (index2 >= 256) index2 = 0;
+
+				if (index < (pulse_width >> 24)) {
+					val1 = magnitude15;
+
+				} else if (index < (pulse_width >> 23)) {
+					val1 = -(magnitude15 >> 1);
+				} else {
+					val1 = 0;
+				}
+
+				if ((index2) < (pulse_width >> 24)) {
+					val2 = magnitude15;
+
+
+				} else if ((index + 1) < (pulse_width >> 23)) {
+					val2 = -(magnitude15 >> 1);
+				} else {
+					val2 = 0;
+				}
+
+				scale = (ph >> 8) & 0xFFFF;
+				val2 *= scale;
+				val1 *= 0x10000 - scale;
+				*bp++ = multiply_32x32_rshift32(val1 + val2, magnitude);
+				ph += inc;
 			}
-			
-			if ((index2) < (pulse_width>>24)) {
-				val2=magnitude15;
-				
-			
-			} else if ((index+1)<(pulse_width>>23)){
-				val2=-(magnitude15>>1);
-			} else {
-				val2=0;
-			}
-			
-			scale = (ph >> 8) & 0xFFFF;
-			val2 *= scale;
-			val1 *= 0x10000 - scale;
-			*bp++ = multiply_32x32_rshift32(val1 + val2, magnitude);
-			ph += inc;
-		}
-		break;
-		
+			break;
+
 		case WAVEFORM_TEST2:
-			for (i=0; i < AUDIO_BLOCK_SAMPLES; i++)
-			{
-			  int32_t new_ph = ph + inc ;
-			  int32_t val = band_limit_waveform.generate_pulse (new_ph, pulse_width, i) ;
-			  int32_t val2 = band_limit_waveform.generate_pulse (new_ph, pulse_width/2, i)>>pulse_fact;
-			  
-			*bp++ = (int16_t) (((val+val2) * magnitude) >> 17) ;
-			 
-			  ph = new_ph ;
+			for (i = 0; i < AUDIO_BLOCK_SAMPLES; i++) {
+				int32_t new_ph = ph + inc;
+				int32_t val = band_limit_waveform.generate_pulse(new_ph, pulse_width, i);
+				int32_t val2 = band_limit_waveform.generate_pulse(new_ph, pulse_width / 2, i) >> pulse_fact;
+
+				*bp++ = (int16_t)(((val + val2) * magnitude) >> 17);
+
+				ph = new_ph;
 			}
 			break;
-		
-    case WAVEFORM_TEST3:
-			for (i=0; i < AUDIO_BLOCK_SAMPLES; i++)
-			{
-			  int32_t new_ph = ph + inc ;
-			  int32_t val = band_limit_waveform.generate_pulse (new_ph, pulse_width, i) ;
-			  int32_t val2 = band_limit_waveform.generate_pulse (new_ph, .5, i)>>pulse_fact;
-			  
-			*bp++ = (int16_t) (((val+val2) * magnitude) >> 17) ;
-			 
-			  ph = new_ph ;
+
+		case WAVEFORM_TEST3:
+			for (i = 0; i < AUDIO_BLOCK_SAMPLES; i++) {
+				int32_t new_ph = ph + inc;
+				int32_t val = band_limit_waveform.generate_pulse(new_ph, pulse_width, i);
+				int32_t val2 = band_limit_waveform.generate_pulse(new_ph, .5, i) >> pulse_fact;
+
+				*bp++ = (int16_t)(((val + val2) * magnitude) >> 17);
+
+				ph = new_ph;
 			}
 			break;
-	
 
-	case WAVEFORM_BANDLIMIT_PULSE:
-		for (i=0; i < AUDIO_BLOCK_SAMPLES; i++)
-		{
-		  int32_t new_ph = ph + inc ;
-		  int32_t val = band_limit_waveform.generate_pulse (new_ph, pulse_width, i) ;
-		  *bp++ = (int16_t) ((val * magnitude) >> 16) ;
-		  ph = new_ph ;
-		}
-		break;
 
+		case WAVEFORM_BANDLIMIT_PULSE:
+			for (i = 0; i < AUDIO_BLOCK_SAMPLES; i++) {
+				int32_t new_ph = ph + inc;
+				int32_t val = band_limit_waveform.generate_pulse(new_ph, pulse_width, i);
+				*bp++ = (int16_t)((val * magnitude) >> 16);
+				ph = new_ph;
+			}
+			break;
 	}
 	phase_accumulator = ph - phase_offset;
 

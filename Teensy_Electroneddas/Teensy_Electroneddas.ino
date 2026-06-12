@@ -6,6 +6,8 @@ ArduinoJSON
 
 GyverOLED
   https://github.com/GyverLibs/GyverOLED
+  //   !!!!!!!
+  //  Change wire to wire2 !!!!!!
 
 
 */

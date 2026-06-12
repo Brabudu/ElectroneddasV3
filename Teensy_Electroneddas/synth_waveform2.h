@@ -34,26 +34,26 @@
 
 // waveforms.c
 extern "C" {
-extern const int16_t AudioWaveformSine[257];
+	extern const int16_t AudioWaveformSine[257];
 }
 
 
-#define WAVEFORM_BANDLIMIT_PULSE  12
+#define WAVEFORM_BANDLIMIT_PULSE 12
 
-#define WAVEFORM_TEST  13
-#define WAVEFORM_TEST2  14	
-#define WAVEFORM_TEST3  15			 
+#define WAVEFORM_TEST 13
+#define WAVEFORM_TEST2 14
+#define WAVEFORM_TEST3 15
 
 
 
-class AudioSynthWaveform2 : public AudioStream
-{
+class AudioSynthWaveform2 : public AudioStream {
 public:
-	AudioSynthWaveform2(void) : AudioStream(0,NULL),
-		phase_accumulator(0), phase_increment(0), phase_offset(0),
-		magnitude(0), pulse_width(0x40000000),
-		arbdata(NULL), sample(0), tone_type(WAVEFORM_BANDLIMIT_PULSE),
-		tone_offset(0),pulse_fact(1) {
+	AudioSynthWaveform2(void)
+	  : AudioStream(0, NULL),
+	    phase_accumulator(0), phase_increment(0), phase_offset(0),
+	    magnitude(0), pulse_width(0x40000000),
+	    arbdata(NULL), sample(0), tone_type(WAVEFORM_BANDLIMIT_PULSE),
+	    tone_offset(0), pulse_fact(1) {
 	}
 
 	void frequency(float freq) {
@@ -74,7 +74,7 @@ public:
 		}
 		phase_offset = angle * (float)(4294967296.0 / 360.0);
 	}
-	void amplitude(float n) {	// 0 to 1.0
+	void amplitude(float n) {  // 0 to 1.0
 		if (n < 0) {
 			n = 0;
 		} else if (n > 1.0f) {
@@ -90,7 +90,7 @@ public:
 		}
 		tone_offset = n * 32767.0f;
 	}
-	void pulseWidth(float n) {	// 0.0 to 1.0
+	void pulseWidth(float n) {  // 0.0 to 1.0
 		if (n < 0) {
 			n = 0;
 		} else if (n > 1.0f) {
@@ -98,22 +98,21 @@ public:
 		}
 		pulse_width = n * 4294967296.0f;
 	}
-	void pulseFact(short n) {	// 0.0 to 1.0
-		
+	void pulseFact(short n) {  // 0.0 to 1.0
+
 		pulse_fact = n;
-	}									
+	}
 	void begin(short t_type) {
 		phase_offset = 0;
 		tone_type = t_type;
-		if ((t_type == WAVEFORM_BANDLIMIT_PULSE)||(t_type == WAVEFORM_TEST2))
-		  band_limit_waveform.init_pulse (phase_increment, pulse_width) ;
-
+		if ((t_type == WAVEFORM_BANDLIMIT_PULSE) || (t_type == WAVEFORM_TEST2))
+			band_limit_waveform.init_pulse(phase_increment, pulse_width);
 	}
 	void begin(float t_amp, float t_freq, short t_type) {
 		amplitude(t_amp);
 		frequency(t_freq);
 		phase_offset = 0;
-		begin (t_type);
+		begin(t_type);
 	}
 	void arbitraryWaveform(const int16_t *data, float maxFreq) {
 		arbdata = data;
@@ -124,14 +123,14 @@ private:
 	uint32_t phase_accumulator;
 	uint32_t phase_increment;
 	uint32_t phase_offset;
-	int32_t  magnitude;
+	int32_t magnitude;
 	uint32_t pulse_width;
 	const int16_t *arbdata;
-	int16_t  sample; // for WAVEFORM_SAMPLE_HOLD
-	short    tone_type;
-	int16_t  tone_offset;
+	int16_t sample;  // for WAVEFORM_SAMPLE_HOLD
+	short tone_type;
+	int16_t tone_offset;
 	short pulse_fact;
-  BandLimitedWaveform band_limit_waveform ;
+	BandLimitedWaveform band_limit_waveform;
 };
 
 
